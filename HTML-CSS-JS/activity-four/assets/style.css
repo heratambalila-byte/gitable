@@ -19,7 +19,6 @@ html {
 
 body {
     background-color: #0c090f;
-    /* Soft red clouds, like the earlier background. */
     background-image:
         radial-gradient(ellipse at top left, rgba(188, 0, 0, 0.6), transparent 55%),
         radial-gradient(ellipse at bottom right, rgba(150, 15, 45, 0.5), transparent 60%);
