@@ -12,7 +12,7 @@ function subtract(int $first, int $second): int
     return $first - $second;
 }
 
-function multiply(int $first, int $second): int
+function multiply(int $first, int $second): int|float
 {
     return $first * $second;
 }
@@ -24,15 +24,12 @@ function divide(int $first, int $second): int|float
 
 function parity(int|float $number): string
 {
-    if (!is_int($number)) {
-        return 'Neither';
-    }
-
-    if ($number === 0) {
-        return 'Zero';
-    }
-
-    return $number % 2 === 0 ? 'Even' : 'Odd';
+    return match (true) {
+        !is_int($number) => 'Neither',
+        $number === 0 => 'Zero',
+        $number % 2 === 0 => 'Even',
+        default => 'Odd',
+    };
 }
 
 function isPrime(int|float $number): bool
@@ -41,11 +38,7 @@ function isPrime(int|float $number): bool
         return false;
     }
 
-    if ($number % 2 === 0) {
-        return $number === 2;
-    }
-
-    for ($factor = 3; $factor <= intdiv($number, $factor); $factor += 2) {
+    for ($factor = 2; $factor <= intdiv($number, $factor); $factor++) {
         if ($number % $factor === 0) {
             return false;
         }
@@ -67,7 +60,7 @@ function readInteger(string $label): int
 
         $number = filter_var(trim($line), FILTER_VALIDATE_INT);
 
-        if ($number !== false && ($number <= -100 || $number >= 100)) {
+        if ($number !== false && abs($number) >= 100) {
             return $number;
         }
 
@@ -77,21 +70,20 @@ function readInteger(string $label): int
 
 $first = readInteger('First');
 $second = readInteger('Second');
+$product = multiply($first, $second);
 
-if ($first === PHP_INT_MIN || $second === PHP_INT_MIN || abs($first) > intdiv(PHP_INT_MAX, abs($second))) {
+if (!is_int($product) || $product === PHP_INT_MIN) {
     fwrite(STDERR, PHP_EOL . 'The product is too large for PHP integer arithmetic. Use smaller values.' . PHP_EOL);
     exit(1);
 }
 
-$results = [
+echo PHP_EOL;
+foreach ([
     'Addition' => add($first, $second),
     'Subtraction' => subtract($first, $second),
-    'Multiplication' => multiply($first, $second),
+    'Multiplication' => $product,
     'Division' => divide($first, $second),
-];
-
-echo PHP_EOL;
-foreach ($results as $operation => $result) {
+] as $operation => $result) {
     $primeStatus = isPrime($result) ? 'Prime' : 'Not Prime';
     printf("%s: %s - %s - %s\n", $operation, $result, parity($result), $primeStatus);
 }
